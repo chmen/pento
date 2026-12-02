@@ -38,6 +38,10 @@ defmodule PentoWeb.WrongLive do
       <h2>
         { @current_user.username }
       </h2>
+
+      <h2>
+        { @current_user.user_roles }
+      </h2>
       </main>
     """
   end

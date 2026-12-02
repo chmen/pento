@@ -20,6 +20,8 @@ defmodule PentoWeb.Router do
   scope "/", PentoWeb do
     pipe_through :browser
 
+
+
     get "/", PageController, :home
   end
 
