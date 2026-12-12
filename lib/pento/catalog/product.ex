@@ -17,6 +17,7 @@ defmodule Pento.Catalog.Product do
     product
     |> cast(attrs, [:name, :description, :unit_price, :sku])
     |> validate_required([:name, :description, :unit_price, :sku])
+    |> validate_number(:unit_price, greater_than: 0.0)
     |> unique_constraint(:sku)
     |> put_change(:user_id, user_scope.user.id)
   end
