@@ -21,4 +21,27 @@ defmodule Pento.Catalog.Product do
     |> unique_constraint(:sku)
     |> put_change(:user_id, user_scope.user.id)
   end
+
+  def unit_price_changeset(product, attrs) do
+    product
+    |> cast(attrs, [:unit_price])
+    |> validate_required([:unit_price])
+    |> validate_price_decreas()
+  end
+
+  def validate_price_decreas(changeset) do
+    # new_unit_price = get_field(changeset, :unit_price)
+    current_price = changeset.data.unit_price
+    new_price = get_field(changeset, :unit_price)
+
+    if changeset.valid? do
+      if new_price < current_price do
+        changeset
+      else
+        add_error(changeset, :unit_price, "must be lower than the current price")
+      end
+    else
+      changeset
+    end
+  end
 end
