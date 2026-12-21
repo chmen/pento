@@ -2,6 +2,7 @@ defmodule Pento.CatalogTest do
   use Pento.DataCase
 
   alias Pento.Catalog
+  alias Pento.Repo
 
   describe "products" do
     alias Pento.Catalog.Product
@@ -92,6 +93,67 @@ defmodule Pento.CatalogTest do
       scope = user_scope_fixture()
       product = product_fixture(scope)
       assert %Ecto.Changeset{} = Catalog.change_product(scope, product)
+    end
+  end
+  describe "markdown_product/2" do
+    alias Pento.Catalog.Product
+
+    import Pento.AccountsFixtures, only: [user_scope_fixture: 0]
+    import Pento.CatalogFixtures
+
+
+
+    setup do
+      scope = Pento.AccountsFixtures.user_scope_fixture()
+      product = product_fixture(scope, %{unit_price: 15.0})
+
+      %{product: product}
+    end
+
+    test "decreases the product price", %{product: product} do
+      assert {:ok, updated_product} =
+               Catalog.markdown_product(product, 5.0)
+
+      assert updated_product.unit_price == 10.0
+    end
+
+    test "persists the new price in the database", %{product: product} do
+      assert {:ok, _updated_product} =
+               Catalog.markdown_product(product, 5.0)
+
+      assert Repo.get!(Product, product.id).unit_price == 10.0
+    end
+
+    test "rejects a negative markdown amount", %{product: product} do
+      assert {:error, changeset} =
+               Catalog.markdown_product(product, -5.0)
+
+      refute changeset.valid?
+    end
+
+    test "rejects a zero markdown amount", %{product: product} do
+      assert {:error, changeset} =
+               Catalog.markdown_product(product, 0.0)
+
+      refute changeset.valid?
+    end
+
+    test "does not change other product fields", %{product: product} do
+      assert {:ok, updated_product} =
+               Catalog.markdown_product(product, 5.0)
+
+      assert updated_product.name == product.name
+      assert updated_product.description == product.description
+      assert updated_product.sku == product.sku
+      assert updated_product.user_id == product.user_id
+    end
+
+    test "does not update the database when validation fails",
+         %{product: product} do
+      assert {:error, _changeset} =
+               Catalog.markdown_product(product, -5.0)
+
+      assert Repo.get!(Product, product.id).unit_price == 15.0
     end
   end
 end
