@@ -2,7 +2,6 @@ defmodule Pento.CatalogTest do
   use Pento.DataCase
 
   alias Pento.Catalog
-  alias Pento.Repo
 
   describe "products" do
     alias Pento.Catalog.Product

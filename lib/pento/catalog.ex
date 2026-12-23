@@ -144,4 +144,12 @@ defmodule Pento.Catalog do
 
     Product.changeset(product, attrs, scope)
   end
+
+  def markdown_product(product, decreasing_amount) do
+    new_price = product.unit_price - decreasing_amount
+
+    product
+    |> Product.unit_price_changeset(%{unit_price: new_price})
+    |> Repo.update()
+  end
 end
